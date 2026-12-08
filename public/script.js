@@ -296,7 +296,15 @@
             var id = document.getElementById('session-id').value;
             var httpproxy = document.getElementById('session-httpproxy').value;
             var enableShuffling = document.getElementById('session-shuffling').checked;
-            var url = document.getElementById('session-url').value || 'https://www.google.com/';
+            var url = document.getElementById('session-url').value.trim() || 'https://www.google.com/';
+            // "google" -> Google search, "youtube.com" -> https://youtube.com
+            if (!/^https?:\/\//i.test(url)) {
+                if (/^[^\s]+\.[^\s]{2,}$/.test(url)) {
+                    url = 'https://' + url;
+                } else {
+                    url = 'https://www.google.com/search?q=' + encodeURIComponent(url);
+                }
+            }
             if (!id) return setError('must generate a session id first');
             api.sessionexists(id, function (value) {
                 if (!value) return setError('session does not exist. try deleting or generating a new session');
